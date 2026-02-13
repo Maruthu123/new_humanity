@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id        String   @id @default(uuid())
+  name      String
+
+  // Owner relation
+  ownerId   String   @unique
+  owner     User     @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+
+  // Staff relation
+  staff     User[]   @relation("WorkspaceStaff")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  role      String
+  isActive  Boolean  @default(true)
+
+  // Staff workspace relation
+  workspaceId String?
+  workspace   Workspace? @relation("WorkspaceStaff", fields: [workspaceId], references: [id])
+
+  // Owner workspace relation
+  ownedWorkspace Workspace? @relation("WorkspaceOwner")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
